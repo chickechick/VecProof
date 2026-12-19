@@ -1,0 +1,47 @@
+{
+  "name": "vecproof",
+  "version": "1.0.0",
+  "description": "Vector-Commitment Zero-Knowledge Proof system for blockchain data trading verification (BN254 ZK-KZG + Pedersen-KZG + Solidity EVM)",
+  "type": "module",
+  "scripts": {
+    "build": "tsc --noEmit && tsx scripts/compile-contracts.ts",
+    "compile": "tsx scripts/compile-contracts.ts",
+    "test": "tsx --test tests/*.test.ts",
+    "demo": "tsx scripts/demo.ts",
+    "benchmark": "tsx scripts/benchmark.ts",
+    "benchmark:public": "tsx scripts/benchmark-public-data.ts",
+    "ui": "tsx scripts/server.ts"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "keywords": [
+    "blockchain",
+    "zero-knowledge-proof",
+    "vector-commitment",
+    "kzg",
+    "bn254",
+    "data-trading",
+    "solidity",
+    "zk-snark"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@noble/curves": "^2.5.1",
+    "@noble/hashes": "^2.5.1",
+    "ethers": "^6.18.0"
+  },
+  "devDependencies": {
+    "@ethereumjs/blockchain": "^10.2.0",
+    "@ethereumjs/common": "^10.2.0",
+    "@ethereumjs/evm": "^10.2.0",
+    "@ethereumjs/statemanager": "^10.2.0",
+    "@ethereumjs/tx": "^10.2.0",
+    "@ethereumjs/util": "^10.2.0",
+    "@ethereumjs/vm": "^10.2.0",
+    "@types/node": "^26.6.12",
+    "solc": "^0.9.0",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2"
+  }
+}

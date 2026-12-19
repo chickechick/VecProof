@@ -1,0 +1,356 @@
+{
+  "generatedAt": "2026-12-19T10:53:23.005Z",
+  "environment": {
+    "nodeVersion": "v24.21.0",
+    "platform": "win32-x64",
+    "evm": "@ethereumjs/vm (Cancun Mainnet rules, authentic alt_bn128 precompile gas)",
+    "curve": "BN254 (alt_bn128)",
+    "msmImplementation": "Pure TypeScript Pippenger bucket MSM (shared by both VecProof and Groth16)",
+    "groth16Circuit": "Trapdoor-free R1CS/QAP Groth16 over 64-round MiMC-5 Merkle inclusion circuit",
+    "srsInitMs": 1514.27
+  },
+  "datasets": [
+    {
+      "id": "world-cities",
+      "fileName": "world-cities.csv",
+      "sourceName": "Open Knowledge / datasets/world-cities",
+      "sourceUrl": "https://raw.githubusercontent.com/datasets/world-cities/master/data/world-cities.csv",
+      "license": "ODbL-1.0",
+      "sha256": "3ee3128754b94d48d76aa0e8f276807da11c460af58d1f335dfb84470f05b911",
+      "rawBytes": 1587311,
+      "chunkSize": 32768,
+      "chunkCount": 49,
+      "domainSize": 64,
+      "merkleDepth": 6,
+      "offchainUri": "vecstore://vc-ac97d588c6d9a69653eb9113508964f8",
+      "storage": {
+        "rawReadMs": 0.59,
+        "chunkAndDiskWriteMs": 47.51,
+        "proofIndexBytes": 3136,
+        "proofIndexOverheadPct": 0.198,
+        "onChainCommitmentCompressedBytes": 32,
+        "onChainCommitmentUncompressedBytes": 64
+      },
+      "oneTimePreprocess": {
+        "vecProofPublicCommitMs": 37.23,
+        "vecProofPrivateCommitMs": 40.35,
+        "vecProofFullIndexBuildAndWriteMs": 1194.42,
+        "groth16MiMCTreeMs": 4.46,
+        "groth16R1CSConstraints": 1182,
+        "groth16QAPDomain": 2048,
+        "groth16SetupMs": 3526.44,
+        "merkleKeccakTreeMs": 9.35
+      },
+      "singleQuery": {
+        "vecProofDiskIndexed": {
+          "queryDiskAndParseMs": 0.662,
+          "localVerifyMs": 17.55,
+          "evmExecGas": 131976,
+          "evmTotalTxGas": 156088,
+          "proofCompressedBytes": 32,
+          "proofUncompressedBytes": 64
+        },
+        "vecProofOnDemand": {
+          "queryDiskAndProveMs": 27.71,
+          "localVerifyMs": 17.55,
+          "evmExecGas": 131976,
+          "evmTotalTxGas": 156088,
+          "proofCompressedBytes": 32,
+          "proofUncompressedBytes": 64
+        },
+        "vecProofPrivatePedersen": {
+          "queryDiskAndProveMs": 32.17,
+          "localVerifyMs": 17.57,
+          "evmExecGas": 148706,
+          "evmTotalTxGas": 175378,
+          "proofCompressedBytes": 160,
+          "proofUncompressedBytes": 256
+        },
+        "groth16MiMCMerkle": {
+          "queryDiskAndProveMs": 1857.84,
+          "localVerifyMs": 27.5,
+          "evmExecGas": 245851,
+          "evmTotalTxGas": 272327,
+          "proofCompressedBytes": 128,
+          "proofUncompressedBytes": 256
+        },
+        "merkleKeccakNonZK": {
+          "queryDiskAndOpenMs": 0.191,
+          "localVerifyMs": 0.13,
+          "evmExecGas": 2766,
+          "evmTotalTxGas": 28322,
+          "proofBytes": 192
+        }
+      },
+      "batchQueries": [
+        {
+          "k": 4,
+          "queryProveMs": 47.87,
+          "localVerifyMs": 17.17,
+          "evmExecGas": 163672,
+          "evmTotalTxGas": 192080,
+          "proofCompressedBytes": 64,
+          "proofUncompressedBytes": 128,
+          "merkleBatchGas": 50433,
+          "merkleBatchBytes": 768,
+          "groth16xKGas": 1089308,
+          "groth16xKBytes": 1024
+        },
+        {
+          "k": 8,
+          "queryProveMs": 47.91,
+          "localVerifyMs": 18.15,
+          "evmExecGas": 200514,
+          "evmTotalTxGas": 233006,
+          "proofCompressedBytes": 64,
+          "proofUncompressedBytes": 128,
+          "merkleBatchGas": 77586,
+          "merkleBatchBytes": 1536,
+          "groth16xKGas": 2178616,
+          "groth16xKBytes": 2048
+        },
+        {
+          "k": 16,
+          "queryProveMs": 48.94,
+          "localVerifyMs": 17.75,
+          "evmExecGas": 329169,
+          "evmTotalTxGas": 369841,
+          "proofCompressedBytes": 64,
+          "proofUncompressedBytes": 128,
+          "merkleBatchGas": 131973,
+          "merkleBatchBytes": 3072,
+          "groth16xKGas": 4357232,
+          "groth16xKBytes": 4096
+        }
+      ]
+    },
+    {
+      "id": "usgs-earthquakes",
+      "fileName": "usgs-earthquakes-30d.geojson",
+      "sourceName": "USGS Earthquake Hazards Program (30-Day All Feed)",
+      "sourceUrl": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_month.geojson",
+      "license": "Public Domain (US Government)",
+      "sha256": "57d35dd88c3aa84f28f29ebb4a732b0a65d96e51c2a291b9c66e4a48b8cea843",
+      "rawBytes": 7762704,
+      "chunkSize": 32768,
+      "chunkCount": 237,
+      "domainSize": 256,
+      "merkleDepth": 8,
+      "offchainUri": "vecstore://vc-a0c37892046f292eda863b0cc1d12cfb",
+      "storage": {
+        "rawReadMs": 2.54,
+        "chunkAndDiskWriteMs": 194.74,
+        "proofIndexBytes": 15168,
+        "proofIndexOverheadPct": 0.195,
+        "onChainCommitmentCompressedBytes": 32,
+        "onChainCommitmentUncompressedBytes": 64
+      },
+      "oneTimePreprocess": {
+        "vecProofPublicCommitMs": 106.97,
+        "vecProofPrivateCommitMs": 105.5,
+        "vecProofFullIndexBuildAndWriteMs": 15434.95,
+        "groth16MiMCTreeMs": 12.28,
+        "groth16R1CSConstraints": 1576,
+        "groth16QAPDomain": 2048,
+        "groth16SetupMs": 4115.77,
+        "merkleKeccakTreeMs": 57.81
+      },
+      "singleQuery": {
+        "vecProofDiskIndexed": {
+          "queryDiskAndParseMs": 0.519,
+          "localVerifyMs": 13.91,
+          "evmExecGas": 131976,
+          "evmTotalTxGas": 156100,
+          "proofCompressedBytes": 32,
+          "proofUncompressedBytes": 64
+        },
+        "vecProofOnDemand": {
+          "queryDiskAndProveMs": 59.81,
+          "localVerifyMs": 13.91,
+          "evmExecGas": 131976,
+          "evmTotalTxGas": 156100,
+          "proofCompressedBytes": 32,
+          "proofUncompressedBytes": 64
+        },
+        "vecProofPrivatePedersen": {
+          "queryDiskAndProveMs": 70.75,
+          "localVerifyMs": 18.71,
+          "evmExecGas": 148706,
+          "evmTotalTxGas": 175390,
+          "proofCompressedBytes": 160,
+          "proofUncompressedBytes": 256
+        },
+        "groth16MiMCMerkle": {
+          "queryDiskAndProveMs": 2056.6,
+          "localVerifyMs": 26.11,
+          "evmExecGas": 245851,
+          "evmTotalTxGas": 272291,
+          "proofCompressedBytes": 128,
+          "proofUncompressedBytes": 256
+        },
+        "merkleKeccakNonZK": {
+          "queryDiskAndOpenMs": 0.207,
+          "localVerifyMs": 0.157,
+          "evmExecGas": 3547,
+          "evmTotalTxGas": 30151,
+          "proofBytes": 256
+        }
+      },
+      "batchQueries": [
+        {
+          "k": 4,
+          "queryProveMs": 127.29,
+          "localVerifyMs": 15.11,
+          "evmExecGas": 163672,
+          "evmTotalTxGas": 192080,
+          "proofCompressedBytes": 64,
+          "proofUncompressedBytes": 128,
+          "merkleBatchGas": 57637,
+          "merkleBatchBytes": 1024,
+          "groth16xKGas": 1089164,
+          "groth16xKBytes": 1024
+        },
+        {
+          "k": 8,
+          "queryProveMs": 127.35,
+          "localVerifyMs": 18.36,
+          "evmExecGas": 200514,
+          "evmTotalTxGas": 233006,
+          "proofCompressedBytes": 64,
+          "proofUncompressedBytes": 128,
+          "merkleBatchGas": 92010,
+          "merkleBatchBytes": 2048,
+          "groth16xKGas": 2178328,
+          "groth16xKBytes": 2048
+        },
+        {
+          "k": 16,
+          "queryProveMs": 128.15,
+          "localVerifyMs": 17.88,
+          "evmExecGas": 329169,
+          "evmTotalTxGas": 369805,
+          "proofCompressedBytes": 64,
+          "proofUncompressedBytes": 128,
+          "merkleBatchGas": 160741,
+          "merkleBatchBytes": 4096,
+          "groth16xKGas": 4356656,
+          "groth16xKBytes": 4096
+        }
+      ]
+    },
+    {
+      "id": "vega-flights",
+      "fileName": "vega-flights-200k.json",
+      "sourceName": "Vega Datasets / flights-200k.json",
+      "sourceUrl": "https://raw.githubusercontent.com/vega/vega-datasets/main/data/flights-200k.json",
+      "license": "BSD-3-Clause",
+      "sha256": "82c60682ccdec1a9cf1102b2a011bef789243053f1ac01a531580c72be3d8bc0",
+      "rawBytes": 9863892,
+      "chunkSize": 32768,
+      "chunkCount": 302,
+      "domainSize": 512,
+      "merkleDepth": 9,
+      "offchainUri": "vecstore://vc-674b0e5973ea477d38d05f10a665b75c",
+      "storage": {
+        "rawReadMs": 3.13,
+        "chunkAndDiskWriteMs": 234.15,
+        "proofIndexBytes": 19328,
+        "proofIndexOverheadPct": 0.196,
+        "onChainCommitmentCompressedBytes": 32,
+        "onChainCommitmentUncompressedBytes": 64
+      },
+      "oneTimePreprocess": {
+        "vecProofPublicCommitMs": 162.56,
+        "vecProofPrivateCommitMs": 164.41,
+        "vecProofFullIndexBuildAndWriteMs": 33693.8,
+        "groth16MiMCTreeMs": 23.08,
+        "groth16R1CSConstraints": 1773,
+        "groth16QAPDomain": 2048,
+        "groth16SetupMs": 4500.2,
+        "merkleKeccakTreeMs": 54.26
+      },
+      "singleQuery": {
+        "vecProofDiskIndexed": {
+          "queryDiskAndParseMs": 0.623,
+          "localVerifyMs": 14.5,
+          "evmExecGas": 131976,
+          "evmTotalTxGas": 156112,
+          "proofCompressedBytes": 32,
+          "proofUncompressedBytes": 64
+        },
+        "vecProofOnDemand": {
+          "queryDiskAndProveMs": 105.16,
+          "localVerifyMs": 14.5,
+          "evmExecGas": 131976,
+          "evmTotalTxGas": 156112,
+          "proofCompressedBytes": 32,
+          "proofUncompressedBytes": 64
+        },
+        "vecProofPrivatePedersen": {
+          "queryDiskAndProveMs": 119.9,
+          "localVerifyMs": 17.89,
+          "evmExecGas": 148706,
+          "evmTotalTxGas": 175378,
+          "proofCompressedBytes": 160,
+          "proofUncompressedBytes": 256
+        },
+        "groth16MiMCMerkle": {
+          "queryDiskAndProveMs": 2358.38,
+          "localVerifyMs": 29.46,
+          "evmExecGas": 245851,
+          "evmTotalTxGas": 272291,
+          "proofCompressedBytes": 128,
+          "proofUncompressedBytes": 256
+        },
+        "merkleKeccakNonZK": {
+          "queryDiskAndOpenMs": 0.155,
+          "localVerifyMs": 0.148,
+          "evmExecGas": 3931,
+          "evmTotalTxGas": 31047,
+          "proofBytes": 288
+        }
+      },
+      "batchQueries": [
+        {
+          "k": 4,
+          "queryProveMs": 216.04,
+          "localVerifyMs": 16.56,
+          "evmExecGas": 163672,
+          "evmTotalTxGas": 192092,
+          "proofCompressedBytes": 64,
+          "proofUncompressedBytes": 128,
+          "merkleBatchGas": 61210,
+          "merkleBatchBytes": 1152,
+          "groth16xKGas": 1089164,
+          "groth16xKBytes": 1024
+        },
+        {
+          "k": 8,
+          "queryProveMs": 218.84,
+          "localVerifyMs": 16.96,
+          "evmExecGas": 200514,
+          "evmTotalTxGas": 233006,
+          "proofCompressedBytes": 64,
+          "proofUncompressedBytes": 128,
+          "merkleBatchGas": 99142,
+          "merkleBatchBytes": 2304,
+          "groth16xKGas": 2178328,
+          "groth16xKBytes": 2048
+        },
+        {
+          "k": 16,
+          "queryProveMs": 218.68,
+          "localVerifyMs": 18.21,
+          "evmExecGas": 329169,
+          "evmTotalTxGas": 369793,
+          "proofCompressedBytes": 64,
+          "proofUncompressedBytes": 128,
+          "merkleBatchGas": 175222,
+          "merkleBatchBytes": 4608,
+          "groth16xKGas": 4356656,
+          "groth16xKBytes": 4096
+        }
+      ]
+    }
+  ]
+}

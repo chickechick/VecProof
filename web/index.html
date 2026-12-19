@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>VecProof — 向量承诺零知识证明数据交易验证台</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">VP</div>
+        <div>
+          <h1>VecProof</h1>
+          <p class="subtitle">BN254 ZK-KZG / Pedersen-KZG 数据交易验证台</p>
+        </div>
+      </div>
+      <div class="chain-status">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span>Cancun 本地 EVM 已就绪</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container layout">
+    <!-- Top Stats Strip -->
+    <section class="stats-grid" aria-label="系统核心状态">
+      <article class="stat-card">
+        <span class="stat-label">VecProofVerifier 合约</span>
+        <code class="stat-value mono" id="verifier-addr">加载中…</code>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">VecProofMarket 托管合约</span>
+        <code class="stat-value mono" id="market-addr">加载中…</code>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">卖方账户余额</span>
+        <strong class="stat-value" id="seller-bal">— ETH</strong>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">买方账户余额</span>
+        <strong class="stat-value" id="buyer-bal">— ETH</strong>
+      </article>
+    </section>
+
+    <!-- Interactive Workbench -->
+    <section class="workbench-grid">
+      <!-- Left: Publish Dataset -->
+      <article class="panel">
+        <div class="panel-header">
+          <h2>1. 发布链下数据集（生成向量承诺 C）</h2>
+          <span class="badge">卖方视角</span>
+        </div>
+        <form id="publish-form" class="form-stack">
+          <div class="field">
+            <label for="ds-label">数据集名称</label>
+            <input id="ds-label" type="text" required value="医疗影像特征向量库 v1.0">
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="ds-mode">隐私模式</label>
+              <select id="ds-mode">
+                <option value="PublicZK">PublicZK（公开抽检 / 隐藏未查询分块）</option>
+                <option value="PrivatePedersenZK">PrivatePedersenZK（隐私结算 / 隐藏查询值）</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="ds-chunk-size">分块字节</label>
+              <input id="ds-chunk-size" type="number" min="16" max="1024" value="128">
+            </div>
+            <div class="field">
+              <label for="ds-price">售价 (ETH)</label>
+              <input id="ds-price" type="text" value="0.5">
+            </div>
+          </div>
+          <div class="field">
+            <label for="ds-content">原始数据内容（将自动分块写入链下存储）</label>
+            <textarea id="ds-content" rows="5" required>patient_id,feature_hash,cohort,label
+P001,0x8a91c3,A,normal
+P002,0x3f12b7,A,positive
+P003,0x99d041,B,normal
+P004,0x44ea89,B,positive
+P005,0x77b122,C,normal
+P006,0x51c60e,C,normal
+P007,0x2a88ff,D,positive
+P008,0x6e04bc,D,normal
+P009,0x11aa90,E,normal
+P010,0xfe32d1,E,positive
+P011,0x49c019,F,normal
+P012,0xc812a5,F,normal</textarea>
+          </div>
+          <button type="submit" class="btn btn-primary" id="publish-btn">
+            分块存储并发布承诺 C 上链
+          </button>
+          <p id="publish-feedback" class="feedback" role="status" aria-live="polite"></p>
+        </form>
+      </article>
+
+      <!-- Right: Query & Settle -->
+      <article class="panel">
+        <div class="panel-header">
+          <h2>2. 买方挑战查询与链上 ZK 验真结算</h2>
+          <span class="badge badge-accent">买方 + 验证者</span>
+        </div>
+        <div class="form-stack">
+          <div class="field">
+            <label for="active-dataset">选择已上链数据集</label>
+            <select id="active-dataset"></select>
+          </div>
+          <div id="dataset-meta" class="meta-box"></div>
+          <div>
+            <div class="chunk-toolbar">
+              <span class="field-label">勾选要挑战验证的分块（PublicZK 支持多选 BDFG20 批量证明）</span>
+              <span id="selected-count" class="muted">已选 1 块</span>
+            </div>
+            <div id="chunk-grid" class="chunk-grid" role="group" aria-label="数据分块列表"></div>
+          </div>
+          <div class="action-row">
+            <button type="button" class="btn btn-primary" id="trade-btn">
+              托管下单 + 生成证明并上链结算
+            </button>
+            <button type="button" class="btn btn-danger" id="tamper-btn">
+              模拟篡改攻击（验证合约拦截）
+            </button>
+          </div>
+          <div id="trade-result" class="result-box" hidden aria-live="polite"></div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Benchmark Charts -->
+    <section class="panel">
+      <div class="panel-header">
+        <div>
+          <h2>3. 四维性能实测对比（真实 Cancun EVM Gas）</h2>
+          <p class="panel-sub" id="bench-note">加载 benchmarks/results.json…</p>
+        </div>
+      </div>
+
+      <div class="charts-grid" id="charts-grid">
+        <div class="chart-card">
+          <h3>链上验证 Gas 消耗（越低越好）</h3>
+          <div id="chart-gas" class="svg-chart"></div>
+        </div>
+        <div class="chart-card">
+          <h3>证明大小 — 字节（越低越好）</h3>
+          <div id="chart-size" class="svg-chart"></div>
+        </div>
+        <div class="chart-card">
+          <h3>链下验证时间 — ms（越低越好）</h3>
+          <div id="chart-verify" class="svg-chart"></div>
+        </div>
+        <div class="chart-card">
+          <h3>批量查询 k=1..16（N=256）Gas 对比</h3>
+          <div id="chart-batch" class="svg-chart"></div>
+        </div>
+      </div>
+
+      <div tabindex="0" role="region" aria-labelledby="bench-table-caption" class="table-wrapper">
+        <table id="bench-table">
+          <caption id="bench-table-caption">不同数据集规模下的实测性能对比表</caption>
+          <thead>
+            <tr>
+              <th>规模 N</th>
+              <th>方案</th>
+              <th>查询/证明时间 (ms)</th>
+              <th>验证时间 (ms)</th>
+              <th>链上 EVM Gas</th>
+              <th>证明大小 (压缩 / 未压缩 B)</th>
+              <th>零知识隐私性</th>
+            </tr>
+          </thead>
+          <tbody id="bench-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Trade Ledger -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2>4. 链上交易与结算记录</h2>
+      </div>
+      <div tabindex="0" role="region" aria-labelledby="orders-table-caption" class="table-wrapper">
+        <table id="orders-table">
+          <caption id="orders-table-caption">近期托管订单与验真状态</caption>
+          <thead>
+            <tr>
+              <th>订单 #</th>
+              <th>数据集 #</th>
+              <th>挑战分块</th>
+              <th>模式</th>
+              <th>状态</th>
+              <th>证明大小</th>
+              <th>结算 Gas</th>
+            </tr>
+          </thead>
+          <tbody id="orders-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer container">
+    <p>VecProof — 本地确定性 SRS 仅用于教学演示与研究测试；生产部署请使用公开 Powers of Tau MPC 仪式生成的 SRS。</p>
+  </footer>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

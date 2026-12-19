@@ -1,0 +1,281 @@
+{
+  "generatedAt": "2026-12-19T10:43:04.782Z",
+  "environment": {
+    "nodeVersion": "v24.21.0",
+    "evm": "@ethereumjs/vm (Cancun Mainnet rules, authentic alt_bn128 precompile gas)",
+    "curve": "BN254 (alt_bn128)",
+    "note": "Groth16 baseline uses exact 4-pairing BN254 verification on-chain (256B proof) and Poseidon-equivalent Merkle R1CS witness rounds off-chain (~240 constraints/level, no full R1CS MSM so its pure-JS prove time is a lower bound). VecProof On-Demand uses pure-JS Pippenger bucket MSM (no Rust/WASM). VecProof Indexed models FK20-style pre-indexed O(1) proof serving where each 32B G1 proof is fetched from off-chain storage alongside the chunk."
+  },
+  "scaling": [
+    {
+      "datasetSize": 16,
+      "scheme": "VecProof (ZK-KZG On-Demand)",
+      "queryProveMs": 10.77,
+      "localVerifyMs": 19.02,
+      "evmExecGas": 131976,
+      "evmTotalTxGas": 156112,
+      "proofCompressedBytes": 32,
+      "proofUncompressedBytes": 64,
+      "zeroKnowledge": "Hiding (unqueried chunks)"
+    },
+    {
+      "datasetSize": 16,
+      "scheme": "VecProof (ZK-KZG Indexed O(1))",
+      "queryProveMs": 0.0001,
+      "localVerifyMs": 19.02,
+      "evmExecGas": 131976,
+      "evmTotalTxGas": 156112,
+      "proofCompressedBytes": 32,
+      "proofUncompressedBytes": 64,
+      "zeroKnowledge": "Hiding (unqueried chunks)"
+    },
+    {
+      "datasetSize": 16,
+      "scheme": "VecProof (Private Pedersen-KZG)",
+      "queryProveMs": 39.49,
+      "localVerifyMs": 19.53,
+      "evmExecGas": 148706,
+      "evmTotalTxGas": 175378,
+      "proofCompressedBytes": 160,
+      "proofUncompressedBytes": 256,
+      "zeroKnowledge": "Full ZK (value + unqueried hidden)"
+    },
+    {
+      "datasetSize": 16,
+      "scheme": "Traditional Groth16 (Merkle ZK-SNARK)",
+      "queryProveMs": 13.03,
+      "localVerifyMs": 24.4,
+      "evmExecGas": 245851,
+      "evmTotalTxGas": 271955,
+      "proofCompressedBytes": 128,
+      "proofUncompressedBytes": 256,
+      "zeroKnowledge": "ZK (R1CS Merkle circuit)"
+    },
+    {
+      "datasetSize": 16,
+      "scheme": "Merkle Tree (Non-ZK Baseline)",
+      "queryProveMs": 0.0032,
+      "localVerifyMs": 0.1502,
+      "evmExecGas": 1984,
+      "evmTotalTxGas": 26540,
+      "proofCompressedBytes": 128,
+      "proofUncompressedBytes": 128,
+      "zeroKnowledge": "None (leaks sibling hashes)"
+    },
+    {
+      "datasetSize": 64,
+      "scheme": "VecProof (ZK-KZG On-Demand)",
+      "queryProveMs": 23.54,
+      "localVerifyMs": 14.24,
+      "evmExecGas": 131976,
+      "evmTotalTxGas": 156112,
+      "proofCompressedBytes": 32,
+      "proofUncompressedBytes": 64,
+      "zeroKnowledge": "Hiding (unqueried chunks)"
+    },
+    {
+      "datasetSize": 64,
+      "scheme": "VecProof (ZK-KZG Indexed O(1))",
+      "queryProveMs": 0.0001,
+      "localVerifyMs": 14.24,
+      "evmExecGas": 131976,
+      "evmTotalTxGas": 156112,
+      "proofCompressedBytes": 32,
+      "proofUncompressedBytes": 64,
+      "zeroKnowledge": "Hiding (unqueried chunks)"
+    },
+    {
+      "datasetSize": 64,
+      "scheme": "VecProof (Private Pedersen-KZG)",
+      "queryProveMs": 31.21,
+      "localVerifyMs": 17.95,
+      "evmExecGas": 148706,
+      "evmTotalTxGas": 175402,
+      "proofCompressedBytes": 160,
+      "proofUncompressedBytes": 256,
+      "zeroKnowledge": "Full ZK (value + unqueried hidden)"
+    },
+    {
+      "datasetSize": 64,
+      "scheme": "Traditional Groth16 (Merkle ZK-SNARK)",
+      "queryProveMs": 14.1,
+      "localVerifyMs": 24.36,
+      "evmExecGas": 245851,
+      "evmTotalTxGas": 271943,
+      "proofCompressedBytes": 128,
+      "proofUncompressedBytes": 256,
+      "zeroKnowledge": "ZK (R1CS Merkle circuit)"
+    },
+    {
+      "datasetSize": 64,
+      "scheme": "Merkle Tree (Non-ZK Baseline)",
+      "queryProveMs": 0.0008,
+      "localVerifyMs": 0.1447,
+      "evmExecGas": 2766,
+      "evmTotalTxGas": 28346,
+      "proofCompressedBytes": 192,
+      "proofUncompressedBytes": 192,
+      "zeroKnowledge": "None (leaks sibling hashes)"
+    },
+    {
+      "datasetSize": 256,
+      "scheme": "VecProof (ZK-KZG On-Demand)",
+      "queryProveMs": 66.45,
+      "localVerifyMs": 14.2,
+      "evmExecGas": 131976,
+      "evmTotalTxGas": 156088,
+      "proofCompressedBytes": 32,
+      "proofUncompressedBytes": 64,
+      "zeroKnowledge": "Hiding (unqueried chunks)"
+    },
+    {
+      "datasetSize": 256,
+      "scheme": "VecProof (ZK-KZG Indexed O(1))",
+      "queryProveMs": 0.0002,
+      "localVerifyMs": 14.2,
+      "evmExecGas": 131976,
+      "evmTotalTxGas": 156088,
+      "proofCompressedBytes": 32,
+      "proofUncompressedBytes": 64,
+      "zeroKnowledge": "Hiding (unqueried chunks)"
+    },
+    {
+      "datasetSize": 256,
+      "scheme": "VecProof (Private Pedersen-KZG)",
+      "queryProveMs": 75.93,
+      "localVerifyMs": 18.44,
+      "evmExecGas": 148706,
+      "evmTotalTxGas": 175378,
+      "proofCompressedBytes": 160,
+      "proofUncompressedBytes": 256,
+      "zeroKnowledge": "Full ZK (value + unqueried hidden)"
+    },
+    {
+      "datasetSize": 256,
+      "scheme": "Traditional Groth16 (Merkle ZK-SNARK)",
+      "queryProveMs": 13.77,
+      "localVerifyMs": 23.62,
+      "evmExecGas": 245851,
+      "evmTotalTxGas": 271931,
+      "proofCompressedBytes": 128,
+      "proofUncompressedBytes": 256,
+      "zeroKnowledge": "ZK (R1CS Merkle circuit)"
+    },
+    {
+      "datasetSize": 256,
+      "scheme": "Merkle Tree (Non-ZK Baseline)",
+      "queryProveMs": 0.0009,
+      "localVerifyMs": 0.209,
+      "evmExecGas": 3547,
+      "evmTotalTxGas": 30151,
+      "proofCompressedBytes": 256,
+      "proofUncompressedBytes": 256,
+      "zeroKnowledge": "None (leaks sibling hashes)"
+    },
+    {
+      "datasetSize": 1024,
+      "scheme": "VecProof (ZK-KZG On-Demand)",
+      "queryProveMs": 196.8,
+      "localVerifyMs": 14.19,
+      "evmExecGas": 131976,
+      "evmTotalTxGas": 156112,
+      "proofCompressedBytes": 32,
+      "proofUncompressedBytes": 64,
+      "zeroKnowledge": "Hiding (unqueried chunks)"
+    },
+    {
+      "datasetSize": 1024,
+      "scheme": "VecProof (ZK-KZG Indexed O(1))",
+      "queryProveMs": 0.0001,
+      "localVerifyMs": 14.19,
+      "evmExecGas": 131976,
+      "evmTotalTxGas": 156112,
+      "proofCompressedBytes": 32,
+      "proofUncompressedBytes": 64,
+      "zeroKnowledge": "Hiding (unqueried chunks)"
+    },
+    {
+      "datasetSize": 1024,
+      "scheme": "VecProof (Private Pedersen-KZG)",
+      "queryProveMs": 218.22,
+      "localVerifyMs": 18.68,
+      "evmExecGas": 148706,
+      "evmTotalTxGas": 175378,
+      "proofCompressedBytes": 160,
+      "proofUncompressedBytes": 256,
+      "zeroKnowledge": "Full ZK (value + unqueried hidden)"
+    },
+    {
+      "datasetSize": 1024,
+      "scheme": "Traditional Groth16 (Merkle ZK-SNARK)",
+      "queryProveMs": 13.93,
+      "localVerifyMs": 25.04,
+      "evmExecGas": 245851,
+      "evmTotalTxGas": 271943,
+      "proofCompressedBytes": 128,
+      "proofUncompressedBytes": 256,
+      "zeroKnowledge": "ZK (R1CS Merkle circuit)"
+    },
+    {
+      "datasetSize": 1024,
+      "scheme": "Merkle Tree (Non-ZK Baseline)",
+      "queryProveMs": 0.0012,
+      "localVerifyMs": 0.2462,
+      "evmExecGas": 4329,
+      "evmTotalTxGas": 31969,
+      "proofCompressedBytes": 320,
+      "proofUncompressedBytes": 320,
+      "zeroKnowledge": "None (leaks sibling hashes)"
+    }
+  ],
+  "batching": [
+    {
+      "batchSize": 1,
+      "datasetSize": 256,
+      "vecProofCompressedBytes": 64,
+      "vecProofUncompressedBytes": 128,
+      "vecProofGas": 173390,
+      "vecProofProveMs": 159.33,
+      "merkleCompressedBytes": 256,
+      "merkleGas": 31873,
+      "groth16UncompressedBytes": 256,
+      "groth16GasEstimate": 271931
+    },
+    {
+      "batchSize": 4,
+      "datasetSize": 256,
+      "vecProofCompressedBytes": 64,
+      "vecProofUncompressedBytes": 128,
+      "vecProofGas": 192092,
+      "vecProofProveMs": 132.61,
+      "merkleCompressedBytes": 1024,
+      "merkleGas": 57658,
+      "groth16UncompressedBytes": 1024,
+      "groth16GasEstimate": 1087724
+    },
+    {
+      "batchSize": 8,
+      "datasetSize": 256,
+      "vecProofCompressedBytes": 64,
+      "vecProofUncompressedBytes": 128,
+      "vecProofGas": 233018,
+      "vecProofProveMs": 128.82,
+      "merkleCompressedBytes": 2048,
+      "merkleGas": 92022,
+      "groth16UncompressedBytes": 2048,
+      "groth16GasEstimate": 2175448
+    },
+    {
+      "batchSize": 16,
+      "datasetSize": 256,
+      "vecProofCompressedBytes": 64,
+      "vecProofUncompressedBytes": 128,
+      "vecProofGas": 369805,
+      "vecProofProveMs": 135.62,
+      "merkleCompressedBytes": 4096,
+      "merkleGas": 160963,
+      "groth16UncompressedBytes": 4096,
+      "groth16GasEstimate": 4350896
+    }
+  ]
+}
