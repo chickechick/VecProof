@@ -1,53 +1,47 @@
-# VecProof 项目规划（工程设计与演进路线）
+# VecProof 项目规划（工程设计与范围说明）
 
-> 目标：构建一个**密码学严谨、链上链下闭环、可真实复现基准对比**的区块链数据交易验证系统，采用基于向量承诺（Vector Commitment, **ZK-KZG / Pedersen-KZG**）的零知识证明方案，在**查询/证明时间、验证时间、链上 Gas 消耗、证明大小**四个核心维度全面优于传统零知识证明方案（如基于 R1CS/Groth16 的 Merkle 成员证明）。
+> 目标：构建一个可本地编译运行、链上链下闭环的区块链数据交易验证原型系统，采用基于 BN254 向量承诺（ZK-KZG / Pedersen-KZG）的零知识证明方法，并在同一本地 Cancún EVM 与纯 TypeScript 环境下，与无陷门 R1CS/QAP Groth16 及传统 Keccak256 Merkle 树进行真实数据集与磁盘存取对比测试。
 
 ---
 
 ## 一、核心问题与技术选型
 
-### 1.1 传统方案痛点
-在区块链数据交易（Data Trading）场景中，卖方在链下持有大规模数据集（$N$ 个数据分块），买方在付款结算前需要验证“卖方确实拥有对应承诺的数据且分块未被篡改”，同时不能泄露未购买的数据内容。
+### 1.1 方案结构对比
+在区块链数据交易场景中，卖方在链下持有分块数据集（$N$ 个分块），买方在资金结算前需要验证目标分块与链上承诺一致。不同验证路线在隐私性、证明大小、链上验证成本与证明生成复杂度上存在以下取舍：
 
-| 方案 | 证明大小 | 链上验证配对/哈希 | 隐私性（零知识） | 大数据集扩展性 |
+| 方案 | 证明大小 | 链上验证运算 | 零知识属性 | 复杂度权衡 |
 | --- | --- | --- | --- | --- |
-| 朴素全量上链哈希 | $O(N)$ | $O(N)$ 次哈希 | 无 | 不可用 |
-| 传统 Merkle 树证明 | $O(\log N) \times 32\text{ B}$ | $O(\log N)$ 次 keccak256 | **无**（暴露兄弟节点哈希） | 随深度线性增长 |
-| 传统 ZK-SNARK (Groth16 + Merkle) | 256 B (A,B,C 3群元素) | **4 次配对** + 标量乘 | 有（但电路包含 $O(\log N)$ 哈希约束） | 证明生成随深度显著变慢 |
-| **VecProof (ZK-KZG 单点/批量)** | **1 个 G1 点 (32B 压缩 / 64B 未压缩)**；批量 **2 个 G1 点** | **固定 2 次配对，0 次 G2 标量乘** | **强**（消失多项式盲化 + 可选 Pedersen 隐藏值） | **验证时间与 Gas 恒定 $O(1)$** |
+| 全量数据哈希上链 | $O(N)$ | $O(N)$ 次哈希 | 无 | 随数据量线性增长 |
+| 传统 Keccak256 Merkle 树 | $O(\log N) \times 32\text{ B}$ | $O(\log N)$ 次 keccak256 | 无（暴露兄弟节点哈希） | 链上 Gas 最低，但无隐私且批量证明按 $k \log N$ 增长 |
+| 传统 Groth16（Merkle R1CS 电路） | 256 B（未压缩） / 128 B（压缩） | 4 次配对 + 公开输入标量乘 | 有 | 证明生成复杂度 $O(\log N \cdot C_{\text{hash}})$，链上验证为恒定 4 配对 |
+| VecProof（ZK-KZG 单点 / BDFG20 批量） | 单点 64 B / 32 B；批量 128 B / 64 B | 固定 2 次配对，0 次 $\mathbb{G}_2$ 标量乘 | 有（消失多项式盲化 / 可选 Pedersen 隐藏值） | 链上验证与证明大小恒定 $O(1)$；按需单点证明复杂度为 $O(N)$，可通过离线索引换取 $O(1)$ 磁盘查询 |
 
 ### 1.2 核心密码学设计（BN254 / `alt_bn128`）
-选用以太坊原生预编译支持的 **BN254** 曲线（`0x06` ecAdd、`0x07` ecMul、`0x08` ecPairing）：
+选用以太坊主网预编译原生支持的 BN254 曲线（`0x05` modExp、`0x06` ecAdd、`0x07` ecMul、`0x08` ecPairing）：
 
 1. **数据分块与域映射**
-   - 将原始数据切分为 $N$ 个定长分块（Chunk），存入内容寻址的链下存储目录（模拟 IPFS/Filecoin）。
-   - 每个分块映射为 BN254 标量域元素：$v_i = \text{keccak256}(\text{chunk}_i) \bmod r$。
-   - 构造评估域 $\Omega = \{1, \omega, \omega^2, \dots, \omega^{N-1}\}$（或小型整数域/乘法子群域），通过拉格朗日插值得到唯一多项式 $f(X)$ 满足 $f(\omega_i) = v_i$。
+   - 将原始数据切分为定长分块（如 32 KB），存入本地内容寻址目录 `data/store/`。
+   - 每个分块映射为 BN254 标量域元素：$v_i = \text{keccak256}(\text{chunk}_i) \bmod r$，补齐至 2 的幂次 $N$。
+   - 在乘法子群 $\Omega = \{1, \omega, \omega^2, \dots, \omega^{N-1}\}$ 上通过基-2 逆数论变换（INTT）插值得到多项式 $f(X)$ 满足 $f(\omega^i) = v_i$。
 
 2. **模式 A：ZK-KZG 向量承诺（公开抽检模式，隐藏未查询分块）**
-   - 使用消失多项式盲化：$f'(X) = f(X) + Z_\Omega(X) \cdot r(X)$，其中 $Z_\Omega(X) = \prod_{i=0}^{N-1}(X - \omega_i)$，$r(X)$ 为随机盲化多项式（度数为 $t$）。
-   - 链上仅存一个 G1 承诺摘要：$C = [f'(s)]_1$（64B 未压缩 / 32B 压缩）。
-   - 对任意 $i$，因 $Z_\Omega(\omega_i) = 0$，恒有 $f'(\omega_i) = v_i$；未查询分块在 $t$ 次查询内信息论隐藏。
-   - **单点打开（0 G2-mul 恒等式）**：
-     $$q(X) = \frac{f'(X) - y}{X - z}, \quad \pi = [q(s)]_1$$
-     链上验证（**仅 1 次 `ecMul` + 2 次 `ecAdd` + 2 次配对**）：
-     $$e(C - [y]_1 + z \cdot \pi, [1]_2) \cdot e(-\pi, [s]_2) = 1$$
-   - **批量打开（BDFG20 / Shplonk 风格）**：
-     针对 $k$ 个查询点 $\{(z_j, y_j)\}_{j=1}^k$，构造插值多项式 $I(X)$ 和消失多项式 $Z(X)=\prod(X-z_j)$，计算 $q(X)=(f'(X)-I(X))/Z(X)$ 并提交 $\pi=[q(s)]_1$；通过 Fiat-Shamir 挑战 $\zeta = H(C, z, y, \pi)$ 构造线性化多项式 $g(X) = f'(X) - I(\zeta) - Z(\zeta)q(X)$ 并提交 $W = [g(s)/(s-\zeta)]_1$。
-     链上验证：**仍为 2 次配对、0 次 G2 标量乘、固定 2 个 G1 点证明大小**！
+   - 使用消失多项式盲化：$f'(X) = f(X) + (X^N - 1) \cdot r(X)$，$r(X)$ 为随机盲化多项式（阶数 $t$），链上发布单个 $\mathbb{G}_1$ 承诺 $C = [f'(s)]_1$（64 B 未压缩 / 32 B 压缩）。
+   - 单点打开（0 次 $\mathbb{G}_2$ 标量乘恒等式）：
+     $$q(X) = \frac{f'(X) - y}{X - z}, \qquad \pi = [q(s)]_1$$
+     链上验证（2 次 `ecMul` + 2 次 `ecAdd` + 2 次配对）：
+     $$e(C - y \cdot G_1 + z \cdot \pi,\; [1]_2) \cdot e(-\pi,\; [s]_2) = 1$$
+   - 多点批量打开（BDFG20 风格）：针对 $k$ 个查询点构造 $I(X)$ 与 $Z(X)=\prod(X-z_j)$，提交 $\pi=[q(s)]_1$ 与线性化商承诺 $W=[w(s)]_1$，链上验证仍为 2 次配对、0 次 $\mathbb{G}_2$ 标量乘，证明大小固定为 2 个 $\mathbb{G}_1$ 点。
 
 3. **模式 B：Pedersen-KZG + Okamoto 知识证明（隐私结算模式，链上不暴露分块摘要明文）**
-   - 引入 nothing-up-my-sleeve 独立生成元 $H = \text{HashToG1}(\text{"VecProof-H-Generator"})$。
-   - 承诺：$C = [f(s)]_1 + [r(s)]_H$；打开值以 Pedersen 承诺呈现：$P = y G_1 + r(z) H$。
-   - 附加 **Okamoto / Schnorr 知识证明** $(R, s_y, s_r)$ 证明卖方确实知晓打开 $P$ 的 $(y, r(z))$（防止恶意伪造 $P$）。
-   - 链上验证：验证 $s_y G_1 + s_r H = R + c P$ 以及 $e(C - P + z \pi, [1]_2) \cdot e(-\pi, [s]_2) = 1$。
-   - **零明文上链**，仍只需 2 次配对！
+   - 引入 nothing-up-my-sleeve 独立生成元 $H = \text{HashToG1}(\text{"VecProof-H-Generator-v1"})$。
+   - 承诺 $C = [f(s)]_1 + [r(s)]_H$；查询点打开为 Pedersen 承诺 $P = y G_1 + r(z) H$，并附带 Okamoto 知识证明 $(R, s_y, s_r)$ 证明卖方知晓打开 $P$ 的 $(y, r(z))$。
+   - 链上校验 $s_y G_1 + s_r H = R + c P$ 与 $e(C - P + z \pi, [1]_2) \cdot e(-\pi, [s]_2) = 1$，不暴露明文 $y$。
 
 ### 1.3 技术栈选择
-- **智能合约**：Solidity `^0.8.24`（兼容 solc / Hardhat / Foundry / Remix）
-- **链下密码学与编排**：TypeScript + `@noble/curves` (BN254) + `@noble/hashes` + `ethers v6`
-- **本地 EVM 运行与真实 Gas 计量**：`solc` + `@ethereumjs/vm`（完整 Cancún 主网规则与真实 `alt_bn128` 预编译 Gas 计费，零外部节点依赖，开箱即跑）
-- **交互演示台**：原生轻量 HTTP 服务（`scripts/server.ts`）+ 现代静态前端（`web/`），直连真实密码学引擎与真实本地 EVM 合约
+- **智能合约**：Solidity `>=0.8.24 <0.10.0`（本地使用 `solc 0.9.0` + `viaIR` + `cancun` 编译）
+- **链下密码学与编排**：TypeScript + `@noble/curves 2.5.1` (BN254) + `@noble/hashes 2.5.1` + `ethers 6.18.0`
+- **本地 EVM 与 Gas 计量**：`@ethereumjs/vm 10.2.0`（Cancún 主网硬分叉规则，包含真实 `alt_bn128` 预编译 Gas 计费）
+- **交互演示台**：Node.js 原生 HTTP 服务（`scripts/server.ts`）+ 静态前端（`web/`）
 
 ---
 
@@ -55,32 +49,33 @@
 
 | 阶段 | 任务 | 交付物 | 状态 |
 | --- | --- | --- | --- |
-| **M1** | 工程初始化与文档规划 | `package.json`, `tsconfig.json`, `docs/PLAN.md`, `README.md` | 进行中 |
-| **M2** | 智能合约层实现 | `BN254.sol`, `VecProofVerifier.sol`, `VecProofMarket.sol`, `Groth16BaselineVerifier.sol`, `MerkleBaselineVerifier.sol` | 待开始 |
-| **M3** | 密码学与基准对比层 | `field.ts`, `srs.ts`, `kzg.ts`, `baselines.ts` | 待开始 |
-| **M4** | 链下存储与交易服务 | `chunkStore.ts`, `evmRunner.ts`, `market/service.ts` | 待开始 |
-| **M5** | 端到端测试与基准测试 | `tests/*.test.ts`, `scripts/demo.ts`, `scripts/benchmark.ts`, `benchmarks/results.json` | 待开始 |
-| **M6** | 交互式 Web 演示台 | `scripts/server.ts`, `web/index.html`, `web/styles.css`, `web/app.js` | 待开始 |
-| **M7** | 文档定稿与数据回填 | 将真实实测表格与截图说明写入 `README.md` | 待开始 |
+| **M1** | 工程初始化与文档规划 | `package.json`, `tsconfig.json`, `docs/PLAN.md`, `README.md` | 已完成 |
+| **M2** | 智能合约层实现 | `BN254.sol`, `VecProofVerifier.sol`, `VecProofMarket.sol`, `Groth16BaselineVerifier.sol`, `MerkleBaselineVerifier.sol` | 已完成 |
+| **M3** | 密码学与无陷门基线实现 | `field.ts`, `srs.ts`, `kzg.ts`, `groth16.ts`, `baselines.ts` | 已完成 |
+| **M4** | 链下存储、索引与交易服务 | `chunkStore.ts`, `compiler.ts`, `localChain.ts`, `market/service.ts` | 已完成 |
+| **M5** | 测试套件与真实公开数据集基准 | `tests/vecproof.test.ts`, `scripts/demo.ts`, `scripts/benchmark.ts`, `scripts/benchmark-public-data.ts`, `benchmarks/public-data-results.json` | 已完成 |
+| **M6** | 交互式 Web 演示台 | `scripts/server.ts`, `web/index.html`, `web/styles.css`, `web/app.js` | 已完成 |
+| **M7** | 技术文章与实测数据定稿 | `docs/ARTICLE.md`, `README.md` | 已完成 |
 
 ---
 
 ## 三、验收标准（Definition of Done）
 
-1. **合约可编译且真实上链执行**：全部 5 个 Solidity 合约通过 `solc` 编译无报错，并在 `@ethereumjs/vm` 本地 EVM 上完成部署、调用与真实 Gas 采样。
-2. **密码学正确性与安全性测试全通过**：
-   - 单点 / 批量 / 隐私模式合法证明 100% 通过链下与链上双重验证；
-   - 篡改数据块、伪造索引、篡改证明点、重放/伪造 Okamoto 知识证明等负样本 100% 被拒绝（revert）。
-3. **交易闭环完整**：发布数据集 → 链下分块落盘 → 买方下单托管 ETH → 卖方提交 ZK-KZG 证明 → 链上验真自动放款；超时未履约支持买方退款。
-4. **实测基准对比可复现**：`pnpm benchmark` 真正运行并输出 `N = 16, 64, 256, 1024` 与批量 `k = 1, 4, 8, 16` 下的查询时间、验证时间、真实 EVM Gas、证明大小，并在 `README.md` 与 Web 演示台同步展示。
-5. **一键体验流畅**：`pnpm demo` 与 `pnpm ui` 零配置直接可用。
+1. **合约编译与本地 EVM 执行**：全部 5 个 Solidity 合约通过 `solc` 编译无报错，并在 `@ethereumjs/vm` 上完成部署、调用与 Gas 计量。
+2. **密码学正反样本验证**：
+   - 单点、批量、隐私模式与无陷门 R1CS Groth16 的合法证明在链下与链上均通过验证；
+   - 篡改数据块摘要、证明点或 Okamoto 响应等负样本在合约层被拒绝（返回 `false` 或 `revert`）。
+3. **交易托管闭环**：发布承诺 → 买方下单托管 → 卖方验真放款；超时未履约支持买方退款。
+4. **真实公开数据与磁盘存取复现**：`pnpm benchmark:public` 下载并落盘三份公开数据集（约 18.3 MB），输出完整实测 JSON，并在 `docs/ARTICLE.md` 与 `README.md` 记录软硬件环境与有效性边界。
 
 ---
 
-## 四、后续生产化演进路线
+## 四、后续可改进方向与技术前提（当前原型未实现）
 
-- **安全 SRS 仪式**：从本地开发用可信初始化替换为公开多方参与的 Powers of Tau MPC 仪式（或接入 EIP-4844 / Hermez SRS）。
-- **高性能加速**：将多项式插值与多标量乘法（MSM）迁移至 Rust + WASM / GPU，支持 $N \ge 2^{16}$ 毫秒级证明。
-- **曲线升级**：支持 BLS12-381（兼容 EIP-2537 预编译与 EIP-4844 Blob 体系）。
-- **真实去中心化存储与加密交付**：接入 IPFS / Filecoin / Arweave 存放密文分块，配合门限密钥交换或代理重加密完成公平交付。
-- **跨数据集聚合**：支持多卖家/多数据集的批量聚合证明与 Layer-2 结算。
+以下方向仅作为后续工程化参考，均未在本原型中实现或实测：
+
+- **替换开发用 SRS**：公开模式（`PublicZK`）在 BN254 上可接入公开的 Perpetual Powers of Tau（如 Hermez） ceremonies 产物以消除单方陷门风险；若需同时保留 `PrivatePedersenZK` 模式，则还需额外执行含独立生成元 $H$ 幂次 $[s^i]_H$ 的多方仪式，不能直接复用仅含单生成元 $[s^i]_1$ 的既有 BN254 SRS（注：EIP-4844 KZG 仪式 SRS 位于 BLS12-381 曲线，不能直接用于 BN254 合约）。
+- **离线全量预计算与底层计算加速**：当前纯 TypeScript 逐点预计算复杂度为 $O(N^2)$（实测 $N=512$、302 块耗时 33.7 秒）。后续可引入 Feist-Khovratovich（FK20）$O(N \log N)$ 算法降低全量建索引复杂度，并将有限域与 MSM 计算迁移至 Rust / C++ 或 GPU 后端以缩短计算时间；具体耗时需以目标硬件与实现实测为准。
+- **曲线迁移至 BLS12-381**：若目标链启用 EIP-2537 预编译且需要更高安全级别（约 128-bit 相对 BN254 约 100-bit），可将曲线迁移至 BLS12-381，但需接受更大的群元素体积（$\mathbb{G}_1$ 压缩 48 字节 / 未压缩 96 字节）及相应的预编译 Gas 差异。
+- **密文交付与公平交换**：当前原型仅解决“分块完整性与成员证明”，尚未解决链下密文交付的原子公平性（即买方在未获得解密密钥前确认密文确实解密为承诺明文，或卖方在交出密钥后保证收款）。该问题在密码学上无法仅靠普通加密解决，通常需结合可验证加密电路、乐观争议仲裁机制或受托执行环境（TEE），会引入额外的电路或信任假设开销。
+- **多数据集聚合验证**：多个不同承诺 $C_1, \dots, C_m$ 的打开理论上可通过多承诺批量打开方案（如 SHPlonk）合并为单次 2-Pairing 检查，但 calldata 仍随承诺与求值点数量增长，且需要配套的多订单批处理结算合约设计。
